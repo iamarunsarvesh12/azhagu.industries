@@ -4,6 +4,8 @@ import {
   ChevronRight,
   CreditCard,
   Home,
+  PieChart,
+  Settings,
   ShoppingCart,
   Users,
   X,
@@ -23,6 +25,8 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Carts', to: '/carts', icon: ShoppingCart, adminOnly: true },
   { label: 'Customers', to: '/customers', icon: Users },
   { label: 'Payments', to: '/payments', icon: CreditCard },
+  { label: 'Reports', to: '/reports', icon: PieChart, adminOnly: true },
+  { label: 'Settings', to: '/settings', icon: Settings, adminOnly: true },
 ];
 
 interface SidebarProps {

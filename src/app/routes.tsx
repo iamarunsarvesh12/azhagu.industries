@@ -8,6 +8,8 @@ import { CartsPage } from '@/features/carts/CartsPage';
 import { CustomersPage } from '@/features/customers/CustomersPage';
 import { PaymentsPage } from '@/features/payments/PaymentsPage';
 import { CnoProfilePage } from '@/features/profile/CnoProfilePage';
+import { ReportsPage } from '@/features/reports/ReportsPage';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 import type { Role } from '@/types';
 
 function ProtectedRoute({
@@ -78,6 +80,22 @@ export function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['admin']}>
               <CnoProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="reports"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="settings"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <SettingsPage />
             </ProtectedRoute>
           }
         />

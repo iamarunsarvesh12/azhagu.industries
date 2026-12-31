@@ -307,59 +307,34 @@ export function CnoProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Past Customers */}
+      {/* Rental History */}
       <Card>
         <CardHeader>
-          <CardTitle>Past Customers</CardTitle>
+          <CardTitle>Rental History</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          {pastCustomers.length === 0 ? (
-            <p className="px-5 pb-5 text-sm text-[#64748B]">
-              No closed rental history for this cart yet.
-            </p>
+          {history.length === 0 ? (
+            <p className="px-5 pb-5 text-sm text-[#64748B]">No rental history available.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead className="border-y border-[#E2E8F0] bg-[#F1F5F9]">
                   <tr>
-                    <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                      Customer
-                    </th>
-                    <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                      Period
-                    </th>
-                    <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                      Advance
-                    </th>
-                    <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                      Rent / Cycle
-                    </th>
-                    <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                      Total Paid
-                    </th>
+                    <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#475569]">Customer</th>
+                    <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#475569]">Dates</th>
+                    <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#475569]">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0]">
-                  {pastCustomers.map((pc) => (
-                    <tr key={`${pc.cno}-${pc.startDate}`} className="h-[48px]">
+                  {history.map((rental: any, index: number) => (
+                    <tr key={index} className="h-[48px]">
                       <td className="px-4 py-2.5">
-                        <p className="font-medium text-[#0F172A]">{pc.name}</p>
-                        <p className="text-xs text-[#64748B] tabular-nums">{pc.phone}</p>
+                        <p className="font-medium text-[#0F172A]">{rental.name}</p>
+                        <p className="text-xs text-[#64748B]">{rental.phone}</p>
                       </td>
-                      <td className="px-4 py-2.5 text-[#475569]">
-                        <DateText date={pc.startDate} /> → <DateText date={pc.closeDate} />
-                      </td>
+                      <td className="px-4 py-2.5">{rental.startDate} - {rental.closeDate || 'Present'}</td>
                       <td className="px-4 py-2.5">
-                        <MoneyText amount={pc.advance} />
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <MoneyText amount={pc.rent} />{' '}
-                        <span className="text-xs text-[#64748B]">
-                          / {formatCycleLabel(pc.rentCycle)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 font-medium text-[#15803D]">
-                        <MoneyText amount={pc.totalPaid} />
+                        <StatusBadge status={rental.closeDate ? 'Closed' : 'Active'} />
                       </td>
                     </tr>
                   ))}

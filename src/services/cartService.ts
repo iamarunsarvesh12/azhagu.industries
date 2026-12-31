@@ -83,10 +83,15 @@ export const cartService = {
     await simulateLatency();
     const db = loadDb();
     const hasHistory = db.customers.some((c) => c.cno === cno);
-    if (hasHistory) {
-      throw new Error(
-        `Cart ${cno} has rental history and cannot be deleted. You can mark it Inactive instead.`
-      );
+    const hasPayment = db.payments.some(p => {
+        const rental = db.customers.find(c => c.rentalId === p.rentalId);
+        return rental?.cno === cno;
+    });
+
+    if (hasHistory || hasPayment) {
+        throw new Error(
+            `Cart ${cno} has rental or payment history and cannot be deleted. You can mark it Inactive instead.`
+        );
     }
 
     const nextCarts = db.carts.filter((c) => c.cno !== cno);

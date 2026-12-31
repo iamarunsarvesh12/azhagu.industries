@@ -123,19 +123,24 @@ export function CustomerFormModal({
     }
   }, [open, isEdit, editingCustomer, reset]);
 
-  const handleFileChange = (
+  const handleFileUpload = async (file: File) => {
+    try {
+      const result = await customerService.uploadFile(file);
+      return result.path; // Assuming path is returned
+    } catch (err) {
+      toast.error('File upload failed');
+      return undefined;
+    }
+  };
+
+  const handleFileChange = async (
     e: ChangeEvent<HTMLInputElement>,
     setter: (val: string | undefined) => void
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setter(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    const path = await handleFileUpload(file);
+    if (path) setter(path);
   };
 
   const onSubmit = async (values: CustomerFormValues) => {

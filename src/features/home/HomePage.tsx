@@ -97,32 +97,28 @@ export function HomePage() {
       {/* Key Counts (GSAP one-time count-up) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
-          label="Total Pending Dues"
-          value={data.totalPendingAmount}
+          label="Total Pending"
+          value={data.totalPendingPayments}
           isCurrency
-          helperText={`Across ${data.pendingCustomersCount} unpaid rentals`}
           icon={<AlertTriangle className="h-5 w-5" />}
           accent="amber"
         />
         <KpiCard
-          label="Rented Carts"
-          value={data.rentedCarts}
-          helperText={`${data.freeActiveCarts} Active carts free`}
-          icon={<Users className="h-5 w-5" />}
+          label="Total Carts"
+          value={data.totalCarts}
+          icon={<ShoppingCart className="h-5 w-5" />}
           accent="blue"
         />
         <KpiCard
-          label="Active Carts"
-          value={data.activeCarts}
-          helperText={`Out of ${data.totalCarts} total carts`}
-          icon={<ShoppingCart className="h-5 w-5" />}
+          label="Active Customers"
+          value={data.totalCustomers}
+          icon={<Users className="h-5 w-5" />}
           accent="slate"
         />
         <KpiCard
-          label="Collected Today"
-          value={data.collectedToday}
+          label="Payments Received"
+          value={data.totalPaymentsReceived}
           isCurrency
-          helperText="Valid credits recorded today"
           icon={<IndianRupee className="h-5 w-5" />}
           accent="green"
         />

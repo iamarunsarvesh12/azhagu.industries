@@ -131,14 +131,17 @@ export interface CnoProfileData {
 }
 
 export interface DashboardData {
+  // KPI Fields added:
   totalCarts: number;
   activeCarts: number;
-  rentedCarts: number;
-  freeActiveCarts: number;
-  openCustomers: number;
-  totalPendingAmount: number;
-  pendingCustomersCount: number;
-  collectedToday: number;
+  inactiveCarts: number;
+  unidentifiedCarts: number;
+  totalCustomers: number;
+  totalRent: number;
+  totalPaymentsReceived: number;
+  totalPendingPayments: number;
+  recentCustomers: CustomerView[];
+  recentPayments: PaymentView[];
   pendingRows: PendingDueRow[];
 }
 

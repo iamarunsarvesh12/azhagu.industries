@@ -1,65 +1,41 @@
-import type { DashboardData, PendingDueRow } from '@/types';
-import { allocatePaymentsToDues, getCartOccupancy } from '@/lib/domain';
-import { todayISO } from '@/lib/format';
-import { loadDb, simulateLatency } from './mockDb';
+import { loadDb } from './mockDb';
+import type { DashboardData } from '@/types';
 
 export const dashboardService = {
   async getSummary(): Promise<DashboardData> {
-    await simulateLatency();
     const db = loadDb();
-    const today = todayISO();
-
+    
     const totalCarts = db.carts.length;
-    const activeCarts = db.carts.filter((c) => c.status === 'Active').length;
-    const rentedCarts = db.carts.filter(
-      (c) => getCartOccupancy(c.cno, db.customers) === 'Rented'
-    ).length;
-    const freeActiveCarts = db.carts.filter(
-      (c) => c.status === 'Active' && getCartOccupancy(c.cno, db.customers) === 'Free'
-    ).length;
-
-    const openCustomersList = db.customers.filter((c) => c.closeDate === null);
-    const pendingRows: PendingDueRow[] = [];
-
-    for (const customer of openCustomersList) {
-      const dues = db.dues.filter((d) => d.rentalId === customer.rentalId);
-      const payments = db.payments.filter((p) => p.rentalId === customer.rentalId);
-      const calc = allocatePaymentsToDues(dues, payments);
-
-      if (calc.pendingAmount > 0) {
-        const oldestUnpaid = calc.dueAllocations.find((a) => !a.isCleared);
-        pendingRows.push({
-          cno: customer.cno,
-          customerName: customer.name,
-          customerPhone: customer.phone,
-          rentCycle: customer.rentCycle,
-          rent: customer.rent,
-          pendingCount: calc.pendingCount,
-          pendingAmount: calc.pendingAmount,
-          oldestPendingDate: oldestUnpaid?.due.pendingDate ?? customer.startDate,
-          standing: calc.standing,
-          isOpenRental: true,
-        });
-      }
-    }
-
-    pendingRows.sort((a, b) => a.oldestPendingDate.localeCompare(b.oldestPendingDate));
-
-    const totalPendingAmount = pendingRows.reduce((sum, r) => sum + r.pendingAmount, 0);
-    const collectedToday = db.payments
-      .filter((p) => !p.cancelled && p.creditDate === today)
-      .reduce((sum, p) => sum + p.amount, 0);
-
+    const activeCarts = db.carts.filter(c => c.status === 'Active').length;
+    const inactiveCarts = db.carts.filter(c => c.status === 'Inactive').length;
+    const unidentifiedCarts = db.carts.filter(c => c.status === 'Unidentified').length;
+    
+    const activeRentals = db.customers.filter(c => c.closeDate === null);
+    const totalCustomers = activeRentals.length;
+    const totalRent = activeRentals.reduce((sum, c) => sum + c.rent, 0);
+    
+    const totalPaymentsReceived = db.payments.filter(p => !p.cancelled).reduce((sum, p) => sum + p.amount, 0);
+    
+    // Total pending calculation
+    const totalPendingPayments = db.dues.reduce((sum, due) => {
+        const paid = db.payments
+            .filter(p => p.rentalId === due.rentalId && !p.cancelled)
+            .reduce((s, p) => s + p.amount, 0);
+        return sum + Math.max(0, due.amount - paid);
+    }, 0);
+    
     return {
       totalCarts,
       activeCarts,
-      rentedCarts,
-      freeActiveCarts,
-      openCustomers: openCustomersList.length,
-      totalPendingAmount,
-      pendingCustomersCount: pendingRows.length,
-      collectedToday,
-      pendingRows,
+      inactiveCarts,
+      unidentifiedCarts,
+      totalCustomers,
+      totalRent,
+      totalPaymentsReceived,
+      totalPendingPayments,
+      recentCustomers: [],
+      recentPayments: [],
+      pendingRows: []
     };
-  },
+  }
 };

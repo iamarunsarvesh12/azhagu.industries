@@ -67,8 +67,8 @@ export function PaymentFormModal({
   useEffect(() => {
     if (!open) return;
 
-    customerService.list().then((all) => {
-      const openList = all.filter((c) => c.isOpen);
+    customerService.list().then((all: any[]) => {
+      const openList = all.filter((c: any) => c.isOpen);
       setOpenCustomers(openList);
 
       if (editingPayment) {
