@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+.DS_Store
+.venv
+__pycache__
+backend/.env
+backend/uploads/
+backend/__pycache__
